@@ -5,10 +5,10 @@ function PriceBar({ price, max, i }) {
   const h = (price / max) * 100
   return (
     <div className="flex-1 flex flex-col items-center gap-1 group relative">
-      <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-all bg-white/10 backdrop-blur px-2 py-1 rounded text-xs text-white whitespace-nowrap shadow">${price.toFixed(2)}</div>
+      <div className="absolute -top-9 opacity-0 group-hover:opacity-100 transition-all duration-300 bg-glass backdrop-blur-xl px-2.5 py-1.5 rounded-lg text-xs text-primary whitespace-nowrap shadow-2xl border border-glass-border z-10">${price.toFixed(2)}</div>
       <div
-        className="w-full rounded-t-lg bg-gradient-to-t from-neon/40 to-magenta/20 transition-all duration-300 hover:from-neon/60 hover:to-magenta/40 cursor-pointer"
-        style={{ height: `${h}%`, animation: `bar-rise 0.6s ease-out ${i*0.06}s both`, transformOrigin: 'bottom' }}
+        className="w-full rounded-t-lg bg-gradient-to-t from-neon/40 to-magenta/20 transition-all duration-500 hover:from-neon/70 hover:to-magenta/40 cursor-pointer"
+        style={{ height: `${h}%`, animation: `bar-rise 0.7s cubic-bezier(0.23,1,0.32,1) ${i*0.07}s both`, transformOrigin: 'bottom' }}
       />
     </div>
   )
@@ -45,9 +45,10 @@ export default function ProductDetail({ id, onBack }) {
   }
 
   if (loading) return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div className="max-w-3xl mx-auto space-y-5">
       <div className="h-5 w-24 rounded skeleton" />
-      <div className="h-10 w-72 rounded skeleton" />
+      <div className="h-48 sm:h-52 rounded-2xl skeleton" />
+      <div className="h-10 w-56 sm:w-72 rounded skeleton" />
       <div className="h-5 w-36 rounded skeleton" />
       <div className="h-32 rounded-2xl skeleton" />
       <div className="h-48 rounded-2xl skeleton" />
@@ -58,62 +59,78 @@ export default function ProductDetail({ id, onBack }) {
   const sorted = [...product.listings].sort((a, b) => a.price - b.price)
   const history = product.price_history || []
   const maxPrice = history.length ? Math.max(...history.map(h => h.price)) : 1
+  const imgSeed = product.name?.replace(/\s/g, '') || id || 'product'
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-sm group">
+    <div className="max-w-3xl mx-auto space-y-6 sm:space-y-7">
+      <button onClick={onBack} className="flex items-center gap-2 text-secondary hover:text-primary transition-all text-sm group btn-ghost rounded-lg px-3 py-1.5 w-fit min-h-[44px]">
         <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5m7 7l-7-7 7-7"/></svg>
         Back
       </button>
 
-      <div className="flex items-start justify-between gap-4 animate-fadeIn">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white neon-text">{product.name}</h1>
-          <div className="flex items-center gap-2 mt-2">
-            {product.category && <span className="text-xs px-3 py-1 rounded-full bg-neon/10 text-neon border border-neon/10">{product.category}</span>}
-            <span className="text-xs text-gray-500">{product.store_count} store{product.store_count !== 1 ? 's' : ''}</span>
+      <div className="relative h-44 sm:h-52 md:h-64 rounded-2xl overflow-hidden glass-card border-0 animate-scaleIn">
+        <img
+          src={`https://picsum.photos/seed/${imgSeed}/1200/600`}
+          alt={product.name}
+          className="w-full h-full object-cover transition-all duration-700 hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-base via-base/50 to-transparent" />
+        <div className="absolute bottom-4 sm:bottom-5 left-4 sm:left-5 right-4 sm:right-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-primary neon-text truncate">{product.name}</h1>
+              <div className="flex items-center gap-2 mt-1.5 sm:mt-2 flex-wrap">
+                {product.category && <span className="text-[11px] px-2.5 sm:px-3 py-1 rounded-full bg-neon/10 text-neon border border-neon/10 font-semibold">{product.category}</span>}
+                <span className="text-xs text-secondary">{product.store_count} store{product.store_count !== 1 ? 's' : ''}</span>
+              </div>
+            </div>
+            <button onClick={toggleFav}
+              className={`shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 min-h-[44px] ${
+                isFav ? 'bg-gold/15 text-gold border border-gold/20 shadow-lg shadow-gold/10' : 'btn-neon text-secondary'
+              }`}>
+              {isFav ? (
+                <span className="flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Saved</span>
+              ) : 'Save'}
+            </button>
           </div>
-          {product.description && <p className="text-gray-400 text-sm mt-3 leading-relaxed max-w-xl">{product.description}</p>}
         </div>
-        <button onClick={toggleFav}
-          className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
-            isFav ? 'bg-gold text-base shadow-lg shadow-gold/20' : 'btn-neon text-gray-300'
-          }`}>
-          {isFav ? 'Saved' : 'Save'}
-        </button>
       </div>
 
+      {product.description && (
+        <p className="text-sm text-secondary leading-relaxed animate-fadeIn px-1">{product.description}</p>
+      )}
+
       {product.min_price != null && (
-        <div className="glass-card rounded-2xl p-6 border-green/10 animate-scaleIn">
-          <p className="text-xs text-gray-500 uppercase tracking-widest font-medium">Best Price</p>
-          <div className="flex items-baseline gap-3 mt-1">
-            <p className="text-4xl font-bold text-green" style={{ textShadow: '0 0 30px rgba(0,255,136,0.2)' }}>${product.min_price.toFixed(2)}</p>
-            <span className="text-sm text-gray-500">from {product.store_count} store{product.store_count !== 1 ? 's' : ''}</span>
+        <div className="glass-premium rounded-2xl p-5 sm:p-6 border-green/10 animate-scaleIn">
+          <p className="text-xs text-muted uppercase tracking-[0.15em] font-semibold">Best Price</p>
+          <div className="flex items-baseline gap-3 mt-1.5">
+            <p className="text-4xl sm:text-5xl font-black text-green">${product.min_price.toFixed(2)}</p>
+            <span className="text-sm text-muted">from {product.store_count} store{product.store_count !== 1 ? 's' : ''}</span>
           </div>
         </div>
       )}
 
       <div ref={ref} className="opacity-0">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-          <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-neon to-magenta" />
+        <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4 flex items-center gap-2">
+          <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-neon to-magenta shrink-0" />
           Listings
         </h2>
         {sorted.length === 0 ? (
-          <div className="text-center py-12 glass rounded-2xl"><p className="text-gray-500">No listings yet</p></div>
+          <div className="text-center py-12 sm:py-14 glass rounded-2xl border border-glass-border"><p className="text-muted">No listings yet</p></div>
         ) : (
           <div className="space-y-2">
             {sorted.map((l, i) => (
-              <div key={l.id} className="glass-card rounded-xl p-4 flex items-center justify-between hover-lift border border-white/5" style={{ animationDelay: `${i*0.05}s` }}>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon/20 to-magenta/20 flex items-center justify-center text-white text-xs font-bold border border-white/5">
+              <div key={l.id} className="glass-card rounded-xl p-3 sm:p-4 flex items-center justify-between hover-lift border border-glass-border animate-slideUp" style={{ animationDelay: `${i*0.06}s` }}>
+                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="w-10 sm:w-11 h-10 sm:h-11 rounded-xl bg-gradient-to-br from-neon/20 via-magenta/10 to-violet/20 flex items-center justify-center text-primary text-sm sm:text-base font-black border border-glass-border shadow-lg shrink-0">
                     {l.store_name?.charAt(0).toUpperCase() || '?'}
                   </div>
-                  <div>
-                    <p className="font-medium text-white">{l.store_name || `Store #${l.store_id}`}</p>
-                    {l.url && <a href={l.url} target="_blank" rel="noreferrer" className="text-xs text-neon hover:underline inline-flex items-center gap-1 mt-0.5 opacity-70 hover:opacity-100 transition-opacity">View deal <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"/></svg></a>}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-primary truncate">{l.store_name || `Store #${l.store_id}`}</p>
+                    {l.url && <a href={l.url} target="_blank" rel="noreferrer" className="text-xs text-neon hover:underline inline-flex items-center gap-1 mt-0.5 opacity-60 hover:opacity-100 transition-all">View deal <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"/></svg></a>}
                   </div>
                 </div>
-                <span className="text-xl font-bold text-white">${l.price.toFixed(2)}</span>
+                <span className="text-lg sm:text-xl font-black text-primary shrink-0 ml-3">${l.price.toFixed(2)}</span>
               </div>
             ))}
           </div>
@@ -122,21 +139,21 @@ export default function ProductDetail({ id, onBack }) {
 
       {history.length > 0 && (
         <div className="opacity-0 animate-fadeIn" style={{ animationDelay: '0.3s' }}>
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-gold to-gold/50" />
+          <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4 flex items-center gap-2">
+            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-gold to-coral shrink-0" />
             Price History
           </h2>
-          <div className="glass-card rounded-2xl p-6">
-            <div className="flex items-end gap-1.5 h-40 mb-4">
+          <div className="glass-premium rounded-2xl p-5 sm:p-6">
+            <div className="flex items-end gap-1.5 h-36 sm:h-44 mb-4 sm:mb-5">
               {history.slice(-14).map((h, i) => (
                 <PriceBar key={i} price={h.price} max={maxPrice} i={i} />
               ))}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {[...history].reverse().map((h, i) => (
-                <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-white/5 last:border-0">
-                  <span className="text-gray-400">{new Date(h.recorded_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                  <span className="font-medium text-white">${h.price.toFixed(2)}</span>
+                <div key={i} className="flex items-center justify-between text-sm py-2 sm:py-2.5 border-b border-glass-border last:border-0 hover:bg-glass-border/30 rounded px-2 -mx-2 transition-colors">
+                  <span className="text-secondary">{new Date(h.recorded_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  <span className="font-bold text-primary">${h.price.toFixed(2)}</span>
                 </div>
               ))}
             </div>
